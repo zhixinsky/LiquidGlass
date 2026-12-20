@@ -8,23 +8,8 @@ struct LiquidGlassDemoApp: App {
 }
 
 struct ContentView: View {
-    @State private var app = 0
-
     var body: some View {
-        VStack {
-            Picker("App", selection: $app) {
-                Text("微信").tag(0)
-                Text("抖音").tag(1)
-            }
-            .pickerStyle(.segmented)
-            .padding()
-
-            if app == 0 {
-                WeChatDemoView()
-            } else {
-                DouyinDemoView()
-            }
-        }
+        NavigationStack { GlassManagerView() }
     }
 }
 

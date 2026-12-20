@@ -136,6 +136,34 @@ public struct LiquidGlassInstaller {
         }
     }
 
+    // MARK: - LiveContainer
+
+    /// LiveContainer 里注入的 App 跑在 LiveContainer 进程内，
+    /// 额外把同一份配置写进 LiveContainer 自己的容器，注入的 dylib 才能读到。
+    @discardableResult
+    public func installShared(_ config: GlassConfig,
+                              liveContainerBundleID: String = "com.kdt.livecontainer") throws -> String? {
+        guard let container = try access.container(for: liveContainerBundleID),
+              !container.isEmpty else { return nil }
+        let directory = (container as NSString).appendingPathComponent(Self.relativeDirectory)
+        let path = (directory as NSString).appendingPathComponent(Self.fileName)
+        // 再写一份到 Documents，兼容 LiveContainer 把 guest 家目录指到 Documents 的情况
+        let altDirectory = ((container as NSString).appendingPathComponent("Documents/LiquidGlass"))
+        do {
+            try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+            try FileManager.default.createDirectory(atPath: altDirectory, withIntermediateDirectories: true)
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+            let data = try encoder.encode(config)
+            try data.write(to: URL(fileURLWithPath: path), options: .atomic)
+            let altPath = (altDirectory as NSString).appendingPathComponent(Self.fileName)
+            try? data.write(to: URL(fileURLWithPath: altPath), options: .atomic)
+        } catch {
+            throw InstallerError.writeFailed(path)
+        }
+        return path
+    }
+
     // MARK: - 移除
 
     public func removeConfig(for app: AppTarget) throws {

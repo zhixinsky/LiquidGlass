@@ -30,7 +30,13 @@ BOOL LGLiquidGlassEnabled(NSString *pageID) {
     dispatch_once(&once, ^{ configLock = [NSLock new]; });
     [configLock lock];
 
-    NSString *path = [NSHomeDirectory() stringByAppendingPathComponent:kLGConfigRelativePath];
+    NSString *home = NSHomeDirectory();
+    NSString *path = [home stringByAppendingPathComponent:kLGConfigRelativePath];
+    if (![[NSFileManager defaultManager] fileExistsAtPath:path]) {
+        // LiveContainer 有时把 guest 家目录指到 Documents
+        NSString *fallback = [home stringByAppendingPathComponent:@"Documents/LiquidGlass/config.json"];
+        if ([[NSFileManager defaultManager] fileExistsAtPath:fallback]) path = fallback;
+    }
     NSDate *mtime = [[NSFileManager defaultManager] attributesOfItemAtPath:path error:NULL][NSFileModificationDate];
     NSTimeInterval stamp = mtime ? mtime.timeIntervalSince1970 : 0;
     if (!cachedConfig || stamp != cachedStamp) {
