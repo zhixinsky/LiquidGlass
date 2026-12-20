@@ -41,13 +41,25 @@ jobs:
             -scheme LiquidGlassInjection \
             -destination 'generic/platform=iOS' \
             -configuration Debug \
-            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            -derivedDataPath build/DerivedData \
             build > injection.log 2>&1 || {
               grep -E "error:" injection.log | head -20 | while IFS= read -r line; do echo "::error::$line"; done
               tail -60 injection.log
               exit 1
             }
-          tail -5 injection.log
+          ls -la build/DerivedData/Build/Products/Debug-iphoneos
+
+      - name: Collect injection dylib
+        run: |
+          mkdir -p build/out
+          cp build/DerivedData/Build/Products/Debug-iphoneos/LiquidGlassInjection.dylib build/out/
+          ls -lh build/out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LiquidGlassInjection-dylib
+          path: build/out/LiquidGlassInjection.dylib
 
       - name: Build LiquidGlassDemo
         run: |
