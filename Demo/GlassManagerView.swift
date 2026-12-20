@@ -30,9 +30,12 @@ struct GlassManagerView: View {
             }
 
             Section("玻璃效果") {
-                ForEach(AppTarget.allCases, id: \.self) { app in
-                    Toggle(app.displayName, isOn: binding(for: app))
+                NavigationLink {
+                    WeChatGlassView()
+                } label: {
+                    LabeledContent("微信", value: "实验缓存开关")
                 }
+                Toggle("抖音", isOn: binding(for: .douyin))
             }
 
             Section("说明") {

@@ -12,6 +12,7 @@ targets:
     sources:
       - Sources/Hotd0g
       - Sources/GlassMaterial
+      - Sources/WeChatExpt
       - Sources/GlassConfig.swift
       - Sources/GlassRuntime.swift
       - Sources/LiquidGlassInstaller.swift
