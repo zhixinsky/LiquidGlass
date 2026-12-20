@@ -143,8 +143,8 @@ public struct LiquidGlassInstaller {
     @discardableResult
     public func installShared(_ config: GlassConfig,
                               liveContainerBundleID: String = "com.kdt.livecontainer") throws -> String? {
-        guard let container = try access.container(for: liveContainerBundleID),
-              !container.isEmpty else { return nil }
+        let container = try access.container(for: liveContainerBundleID)
+        guard !container.isEmpty else { return nil }
         let directory = (container as NSString).appendingPathComponent(Self.relativeDirectory)
         let path = (directory as NSString).appendingPathComponent(Self.fileName)
         // 再写一份到 Documents，兼容 LiveContainer 把 guest 家目录指到 Documents 的情况
