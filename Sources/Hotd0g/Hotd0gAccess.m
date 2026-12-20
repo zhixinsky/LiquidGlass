@@ -463,8 +463,13 @@ static void HDLoadPrivateFrameworks(void) {
         if (gProxy && gConn) return YES;
         HDLoadPrivateFrameworks();
 
-        NSXPCConnection *conn = [[NSXPCConnection alloc] initWithMachServiceName:@"com.apple.siri.VoiceShortcuts.xpc"
-                                                                       options:0];
+        // iOS SDK 把 initWithMachServiceName:options: 标成不可用，走运行时调用
+        Class connClass = NSClassFromString(@"NSXPCConnection");
+        NSXPCConnection *conn = connClass
+            ? [[connClass alloc] performSelector:NSSelectorFromString(@"initWithMachServiceName:options:")
+                                       withObject:@"com.apple.siri.VoiceShortcuts.xpc"
+                                       withObject:nil]
+            : nil;
         if (!conn) {
             if (error) *error = HDMakeError(HDAccessErrorNotConnected, @"无法创建 XPC 连接");
             return NO;
