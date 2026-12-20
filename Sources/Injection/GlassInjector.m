@@ -90,7 +90,7 @@ static UITabBarController *LGFindTabBarController(UIViewController *controller) 
     }
     UITabBarController *presented = LGFindTabBarController(controller.presentedViewController);
     if (presented) return presented;
-    for (UIViewController *child in controller.children) {
+    for (UIViewController *child in controller.childViewControllers) {
         UITabBarController *found = LGFindTabBarController(child);
         if (found) return found;
     }
