@@ -81,6 +81,6 @@
 1. 先做 Liquid Glass 组件库：GlassTabBar、GlassNavBar、GlassButton、GlassSheet、GlassSearchBar、GlassCard
 2. 再做微信 Demo 页：聊天列表、聊天页、发现、朋友圈
 3. 再做抖音 Demo 页：推荐 feed、评论抽屉、个人主页、消息页
-4. 最后做注入层：参考 README 里的 TrollStore / 注入思路，把组件接到抖音、微信的真实界面上
+4. 最后做注入层：访问层走 hotd0g（实现见 `Sources/Hotd0g`，参考 WQ Files），在 iOS 18 / iOS 27 上先准备 FileProvider 载体，iOS 15–17 直接访问；再用 TrollStore / LiveContainer 把组件接到抖音、微信的真实界面上
 
 关键词：Apple iOS 27、Liquid Glass、Dynamic Refraction、Realistic Glass Material、Floating UI、Spatial Depth、Fluid Animation、Premium iOS Experience
