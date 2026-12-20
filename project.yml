@@ -1,0 +1,35 @@
+name: LiquidGlass
+options:
+  bundleIdPrefix: com.liquidglass
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+targets:
+  LiquidGlassCore:
+    type: library.static
+    platform: iOS
+    sources:
+      - Sources/Hotd0g
+      - Sources/GlassConfig.swift
+      - Sources/GlassRuntime.swift
+      - Sources/LiquidGlassInstaller.swift
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/LiquidGlass-Bridging-Header.h
+    scheme:
+      testTargets: []
+
+  LiquidGlassInjection:
+    type: library.dynamic
+    platform: iOS
+    sources:
+      - Sources/Injection
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.liquidglass.injection
+        SWIFT_VERSION: "5.0"
+        OTHER_LDFLAGS: ["-ObjC"]
+    scheme:
+      testTargets: []

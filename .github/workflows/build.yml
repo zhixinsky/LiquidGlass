@@ -1,0 +1,50 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build LiquidGlassCore
+        run: |
+          xcodebuild -project LiquidGlass.xcodeproj \
+            -scheme LiquidGlassCore \
+            -destination 'generic/platform=iOS' \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            build > core.log 2>&1 || {
+              grep -E "error:" core.log | head -20 | while IFS= read -r line; do echo "::error::$line"; done
+              tail -60 core.log
+              exit 1
+            }
+          tail -5 core.log
+
+      - name: Build LiquidGlassInjection
+        run: |
+          xcodebuild -project LiquidGlass.xcodeproj \
+            -scheme LiquidGlassInjection \
+            -destination 'generic/platform=iOS' \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            build > injection.log 2>&1 || {
+              grep -E "error:" injection.log | head -20 | while IFS= read -r line; do echo "::error::$line"; done
+              tail -60 injection.log
+              exit 1
+            }
+          tail -5 injection.log
