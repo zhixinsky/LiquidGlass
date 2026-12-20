@@ -16,6 +16,7 @@
 #import <dlfcn.h>
 #import <dirent.h>
 #import <sys/stat.h>
+#import <sys/xattr.h>
 #import <sys/utsname.h>
 #import <unistd.h>
 #import <errno.h>
@@ -816,17 +817,25 @@ static unsigned long long HDInodeForPath(NSString *path) {
     HDGrant *root = [self grantAppContainersRoot:error];
     if (!root.isGranted) return @"";
 
-    NSArray<NSString *> *entries = [self entriesAtPath:root.resolvedPath error:error];
+    // 授权回来的路径带 ../.. ，readdir 前先规整
+    NSString *rootPath = HDNormalize(root.resolvedPath);
+    NSArray<NSString *> *entries = [self entriesAtPath:rootPath error:error];
+    [self log:@"Data/Application：%lu 个容器（%@）",
+          (unsigned long)entries.count, rootPath];
+
+    NSInteger probed = 0;
     for (NSString *name in entries) {
-        NSString *container = [root.resolvedPath stringByAppendingPathComponent:name];
-        NSString *metadata = [container stringByAppendingPathComponent:
-                              @".com.apple.mobile_container_manager.metadata.plist"];
-        NSDictionary *info = [NSDictionary dictionaryWithContentsOfFile:metadata];
-        if ([info[@"MCMMetadataIdentifier"] isEqualToString:bundleID]) {
+        NSString *container = [rootPath stringByAppendingPathComponent:name];
+        NSString *identifier = [self containerIdentifierAtPath:container];
+        if (identifier.length && [identifier isEqualToString:bundleID]) {
             // 容器本身再授权一次，后面的读写都基于这个目录
             HDGrant *grant = [self grantPath:container error:NULL];
             [self log:@"%@ → %@（%@）", bundleID, container, grant.isGranted ? @"已授权" : @"授权失败"];
             return container;
+        }
+        if (!identifier.length && probed < 3) {
+            probed++;
+            [self log:@"容器 %@ 没有可读标识", name];
         }
     }
     if (error) {
@@ -834,6 +843,24 @@ static unsigned long long HDInodeForPath(NSString *path) {
                              [NSString stringWithFormat:@"没有找到 %@ 的数据容器", bundleID]);
     }
     return @"";
+}
+
+/// 容器标识：先读容器管理器写在目录上的 xattr，读不到才退回 metadata plist。
+/// metadata plist 通常是 600 root-only，普通 App 打不开，不能作为首选。
+- (NSString *)containerIdentifierAtPath:(NSString *)container {
+    char buffer[512];
+    ssize_t length = getxattr(container.fileSystemRepresentation,
+                              "com.apple.containermanager.identifier",
+                              buffer, sizeof(buffer) - 1, 0, 0);
+    if (length > 0) {
+        buffer[length] = 0;
+        return [NSString stringWithUTF8String:buffer];
+    }
+    NSString *metadata = [container stringByAppendingPathComponent:
+                          @".com.apple.mobile_container_manager.metadata.plist"];
+    NSDictionary *info = [NSDictionary dictionaryWithContentsOfFile:metadata];
+    id identifier = info[@"MCMMetadataIdentifier"];
+    return [identifier isKindOfClass:[NSString class]] ? identifier : nil;
 }
 
 #pragma mark 文件
