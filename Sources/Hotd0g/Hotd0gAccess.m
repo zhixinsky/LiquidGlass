@@ -805,7 +805,7 @@ static unsigned long long HDInodeForPath(NSString *path) {
 
 - (NSString *)dataContainerForBundleID:(NSString *)bundleID error:(NSError **)error {
     HDGrant *root = [self grantAppContainersRoot:error];
-    if (!root.isGranted) return nil;
+    if (!root.isGranted) return @"";
 
     NSArray<NSString *> *entries = [self entriesAtPath:root.resolvedPath error:error];
     for (NSString *name in entries) {
@@ -824,7 +824,7 @@ static unsigned long long HDInodeForPath(NSString *path) {
         *error = HDMakeError(HDAccessErrorContainerNotFound,
                              [NSString stringWithFormat:@"没有找到 %@ 的数据容器", bundleID]);
     }
-    return nil;
+    return @"";
 }
 
 #pragma mark 文件

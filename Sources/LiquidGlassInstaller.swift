@@ -54,8 +54,9 @@ public struct LiquidGlassInstaller {
 
     /// 目标 App 的配置文件绝对路径；会顺带完成容器定位与授权
     public func configPath(for app: AppTarget) throws -> String {
-        guard let container = try access.container(for: app.rawValue),
-              !container.isEmpty else {
+        // 定位失败时 ObjC 侧返回空串
+        let container = try access.container(for: app.rawValue)
+        guard !container.isEmpty else {
             throw InstallerError.containerNotFound(app)
         }
         let directory = (container as NSString).appendingPathComponent(Self.relativeDirectory)
@@ -89,7 +90,9 @@ public struct LiquidGlassInstaller {
             throw InstallerError.encodingFailed(error.localizedDescription)
         }
 
-        guard (try access.write(data, toPath: path)) else {
+        do {
+            try data.write(to: URL(fileURLWithPath: path), options: .atomic)
+        } catch {
             throw InstallerError.writeFailed(path)
         }
 
@@ -120,7 +123,10 @@ public struct LiquidGlassInstaller {
         guard FileManager.default.fileExists(atPath: path) else {
             throw InstallerError.notInstalled(path)
         }
-        guard let data = try access.data(atPath: path, maxBytes: 256 * 1024) else {
+        let data: Data
+        do {
+            data = try Data(contentsOf: URL(fileURLWithPath: path))
+        } catch {
             throw InstallerError.readFailed(path)
         }
         do {

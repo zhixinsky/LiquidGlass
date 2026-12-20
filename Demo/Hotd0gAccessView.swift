@@ -26,7 +26,7 @@ struct Hotd0gAccessView: View {
 
             Section("连接") {
                 Button("连接 VoiceShortcuts") {
-                    run("连接") { _ = try access.connect() }
+                    run("连接") { try access.connect() }
                 }
             }
 
@@ -105,7 +105,7 @@ struct Hotd0gAccessView: View {
                 run("载体") {
                     defer { url.stopAccessingSecurityScopedResource() }
                     _ = url.startAccessingSecurityScopedResource()
-                    _ = try access.setCarrierFolder(url)
+                    try access.setCarrierFolder(url)
                 }
             case .failure(let error):
                 append("选择文件夹失败：\(error.localizedDescription)")
@@ -116,7 +116,7 @@ struct Hotd0gAccessView: View {
     private func findContainer(_ bundleID: String) {
         run("定位 \(bundleID)") {
             let path = try access.container(for: bundleID)
-            append("容器：\(path ?? "未找到")")
+            append("容器：\(path.isEmpty ? "未找到" : path)")
         }
     }
 
