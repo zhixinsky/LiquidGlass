@@ -11,6 +11,7 @@ targets:
     platform: iOS
     sources:
       - Sources/Hotd0g
+      - Sources/GlassMaterial
       - Sources/GlassConfig.swift
       - Sources/GlassRuntime.swift
       - Sources/LiquidGlassInstaller.swift
@@ -26,10 +27,33 @@ targets:
     platform: iOS
     sources:
       - Sources/Injection
+      - Sources/GlassMaterial
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.liquidglass.injection
         SWIFT_VERSION: "5.0"
+        OTHER_LDFLAGS: ["-ObjC"]
+    scheme:
+      testTargets: []
+
+  LiquidGlassDemo:
+    type: application
+    platform: iOS
+    sources:
+      - Demo
+      - Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.liquidglass.demo
+        PRODUCT_NAME: LiquidGlassDemo
+        SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/LiquidGlass-Bridging-Header.h
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: LiquidGlass
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGNING_ALLOWED: NO
         OTHER_LDFLAGS: ["-ObjC"]
     scheme:
       testTargets: []

@@ -48,3 +48,30 @@ jobs:
               exit 1
             }
           tail -5 injection.log
+
+      - name: Build LiquidGlassDemo
+        run: |
+          xcodebuild -project LiquidGlass.xcodeproj \
+            -scheme LiquidGlassDemo \
+            -destination 'generic/platform=iOS' \
+            -configuration Release \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            -derivedDataPath build/DerivedData \
+            build > demo.log 2>&1 || {
+              grep -E "error:" demo.log | head -20 | while IFS= read -r line; do echo "::error::$line"; done
+              tail -80 demo.log
+              exit 1
+            }
+          ls -la build/DerivedData/Build/Products/Release-iphoneos
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/LiquidGlassDemo.app build/Payload/
+          cd build && zip -qry LiquidGlassDemo-unsigned.ipa Payload
+          ls -lh LiquidGlassDemo-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LiquidGlassDemo-unsigned-ipa
+          path: build/LiquidGlassDemo-unsigned.ipa

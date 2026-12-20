@@ -7,9 +7,9 @@
 //
 
 #import "GlassInjector.h"
+#import "GlassMaterial.h"
 
 #import <objc/runtime.h>
-#import <objc/message.h>
 
 static NSString *const kLGWeChatBundleID = @"com.tencent.xin";
 static NSString *const kLGDouyinBundleID = @"com.ss.iphone.ugc.Aweme";
@@ -108,18 +108,8 @@ static BOOL LGGlassEnabledForBar(UIView *bar) {
 #pragma mark - 玻璃视图
 
 static UIView *LGMakeGlassView(void) {
-    // iOS 26 起优先用系统液态玻璃，编译期不依赖新 SDK
-    Class glassEffectClass = NSClassFromString(@"UIGlassEffect");
-    SEL factory = NSSelectorFromString(@"effectWithStyle:");
-    if (glassEffectClass && [glassEffectClass respondsToSelector:factory]) {
-        id (*sendEffect)(id, SEL, NSInteger) = (id (*)(id, SEL, NSInteger))objc_msgSend;
-        id effect = sendEffect(glassEffectClass, factory, 0);
-        if (effect) {
-            return [[UIVisualEffectView alloc] initWithEffect:effect];
-        }
-    }
-    UIBlurEffect *blur = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemUltraThinMaterial];
-    return [[UIVisualEffectView alloc] initWithEffect:blur];
+    // 材质选择统一放在 GlassMaterial（iOS 26 优先系统液态玻璃）
+    return LGGlassMaterialView(NULL);
 }
 
 void LGLiquidGlassApplyToView(UIView *view) {
