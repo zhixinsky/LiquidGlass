@@ -19,11 +19,13 @@ struct GlassManagerView: View {
             Section("环境") {
                 LabeledContent("系统", value: access.platformSummary)
                 LabeledContent("hotd0g", value: status)
-                LabeledContent("载体", value: access.hasCarrier ? "已就绪" : "未设置")
+                LabeledContent("载体", value: access.hasCarrier ? "已自动获取" : "未获取")
 
                 Button("连接并授权") { connect() }
-                Button(access.hasCarrier ? "更换载体文件夹" : "选择载体文件夹（我的 iPhone）") {
-                    showingFolderPicker = true
+                if !access.hasCarrier {
+                    Button("手动指定载体（自动失败时）") {
+                        showingFolderPicker = true
+                    }
                 }
             }
 
@@ -77,11 +79,17 @@ struct GlassManagerView: View {
     private func connect() {
         do {
             try access.connect()
-            status = "已连接"
-            reloadToggles()
         } catch {
             status = "连接失败：\(error.localizedDescription)"
+            return
         }
+        do {
+            try access.prepareCarrier()
+            status = "已连接 · 载体已自动获取"
+        } catch {
+            status = "已连接 · 载体自动获取失败，可手动指定"
+        }
+        reloadToggles()
     }
 
     private func reloadToggles() {

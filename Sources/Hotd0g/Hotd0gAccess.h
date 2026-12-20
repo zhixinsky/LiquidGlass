@@ -68,6 +68,10 @@ typedef NS_ENUM(NSInteger, HDAccessErrorCode) {
 
 - (BOOL)connectWithError:(NSError **)error NS_SWIFT_NAME(connect());
 
+/// 自动获取 FileProvider 载体：自身 Documents（LocalStorage 域）→ iCloud Drive。
+/// 只有两条自动路径都拿不到时才需要手动指定文件夹。
+- (BOOL)prepareCarrierWithError:(NSError **)error NS_SWIFT_NAME(prepareCarrier());
+
 #pragma mark - 载体
 
 /// 保存用户通过 UIDocumentPicker 选中的文件夹作为载体（只取书签，不读内容）

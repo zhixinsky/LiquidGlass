@@ -33,7 +33,7 @@
 | 27.0 – 27.3 beta 1 | 支持 | 需要 | worse_query 仍可用 |
 | 27.3 beta 2 及更高 | 支持 | 需要 | worse_query 已被修复，只能走 hotd0g |
 
-载体做法：在设置里选一次「我的 iPhone」下任意文件夹（只取书签，不读内容）；开启 iCloud Drive 时 hotd0g 会自己找到书签。
+载体做法：自动获取，无需用户选择。优先用本 App 的 Documents（Info.plist 里 `UIFileSharingEnabled` + `LSSupportsOpeningDocumentsInPlace` 让它成为 LocalStorage FileProvider 域，书签自带 blob），失败再走 iCloud Drive（先解析 `Mobile Documents` 拿 scope，再给 `com~apple~CloudDocs` 建书签）。两条都失败时才需要手动指定「我的 iPhone」下的文件夹兜底。
 
 签名要求：hotd0g 不需要特殊 entitlement，免费证书即可；`application-identifier` 里的 bundle ID 必须与实际安装的一致，否则 XPC 连接报 4097。
 

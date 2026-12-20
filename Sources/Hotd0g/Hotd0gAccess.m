@@ -557,6 +557,10 @@ static void HDLoadPrivateFrameworks(void) {
     return YES;
 }
 
+- (BOOL)prepareCarrierWithError:(NSError **)error {
+    return [self loadCarrierWithError:error];
+}
+
 - (BOOL)setCarrierFolderURL:(NSURL *)url error:(NSError **)error {
     NSString *e = nil;
     NSData *bm = [self bookmarkDataForURL:url error:&e];
